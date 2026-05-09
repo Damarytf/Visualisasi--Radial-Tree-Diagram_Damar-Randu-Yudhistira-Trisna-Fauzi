@@ -4,22 +4,38 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Radial Tidy Tree Superstore</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
     
     <link rel="stylesheet" href="style.css">
     
     <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
-    <h2>Visualisasi Hierarki Superstore</h2>
+    <div id="particles-js"></div> <h2>Visualisasi Hierarki Superstore</h2>
     
     <div class="dashboard-container">
         <div id="tree-viz" class="viz-box">
             <h3>Radial Tidy Tree</h3>
+            <div class="tree-guide" style="font-size: 10px; color: #ffffff; position: absolute; bottom: 10px; left: 10px;">
+                * Scroll untuk Zoom | Tarik untuk Geser
             </div>
+        </div>
         <div id="sunburst-viz" class="viz-box">
             <h3>Sunburst Partition</h3>
-            </div>
+        </div>
     </div>
+
+    <div class="legend">
+        <div class="legend-item"><div class="color-dot" style="background: #00d2ff"></div> Pusat (Superstore)</div>
+        <div class="legend-item"><div class="color-dot" style="background: #3a86ff"></div> Level 1 (Tahun)</div>
+        <div class="legend-item"><div class="color-dot" style="background: #8338ec"></div> Level 2 (Quartal)</div>
+        <div class="legend-item"><div class="color-dot" style="background: #ff006e"></div> Level 3 (Category)</div>
+    </div>
+
+    <div id="tooltip" style="position: absolute; opacity: 0; background: rgba(0,0,0,0.8); color: white; padding: 10px; border-radius: 5px; pointer-events: none; border: 1px solid #00d2ff; z-index: 1000; font-size: 12px;"></div>
 
     <footer>
         <p>
@@ -28,6 +44,22 @@
         </p>
     </footer>
 
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script src="script.js"></script>
 </body>
+
+<audio id="bg-music" loop>
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" type="audio/mpeg">
+</audio>
+
+<button id="music-btn" style="position: fixed; top: 20px; left: 20px; background: none; border: 1px solid #fff; color: #fff; cursor: pointer; border-radius: 50%; width: 40px; height: 40px; z-index: 1000;">
+    🎵
+</button>
+
+<script>
+    const btn = document.getElementById('music-btn');
+    const music = document.getElementById('bg-music');
+    btn.onclick = () => music.paused ? music.play() : music.pause();
+</script>
 </html>

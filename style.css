@@ -1,6 +1,7 @@
-body { 
-    background: radial-gradient(circle, #1a1a2e 0%, #16213e 100%); 
-    color: #e9ecef;
+body {
+    font-family: 'Inter', sans-serif;
+    color: #ffffff;
+    background-color: #0f172a;
 }
 
 svg { 
@@ -8,6 +9,11 @@ svg {
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     backdrop-filter: blur(4px);
     border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+h2, h3 {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 3px; /* Memberi jarak antar huruf agar lebih keren */
 }
 
 h2 {
@@ -75,6 +81,14 @@ footer p {
         0 0 10px rgba(0, 210, 255, 0.8);
 }
 
+#tooltip {
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 0 15px rgba(0, 210, 255, 0.4); /* Efek glow biru */
+    backdrop-filter: blur(8px); /* Efek kaca */
+    transition: opacity 0.2s ease; /* Transisi halus saat muncul/hilang */
+    line-height: 1.5;
+}
+
 .dashboard-container {
     display: flex;
     justify-content: space-around;
@@ -104,4 +118,67 @@ h3 {
 svg {
     width: 100%;
     height: 100%;
+}
+
+.legend {
+    position: fixed;
+    top: 100px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 15px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(5px);
+}
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    color: white;
+    font-size: 12px;
+}
+
+.legend-item, footer p {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300; /* Membuat teks terlihat lebih tipis dan elegan */
+}
+
+.color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 10px;
+}
+
+#particles-js {
+    position: fixed; /* Supaya tetap di belakang saat scroll */
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; /* Meletakkan partikel di lapisan paling bawah */
+    background-color: #0f172a; /* Warna dasar gelap */
+}
+
+@keyframes pulse {
+    0% { r: 4; opacity: 1; }
+    50% { r: 8; opacity: 0.5; }
+    100% { r: 4; opacity: 1; }
+}
+
+.center-node {
+    animation: pulse 2s infinite ease-in-out;
+}
+
+#tree-viz svg {
+    filter: drop-shadow(0 0 20px rgba(0, 210, 255, 0.2));
+}
+
+.tree-guide {
+    font-family: 'Inter', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.6;
+    font-style: italic;
+    pointer-events: none; /* Supaya tidak mengganggu saat kursor mau nge-klik area grafik */
 }

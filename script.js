@@ -27,7 +27,7 @@ d3.json("data.json").then(flatData => {
 }).catch(err => console.error("Gagal memuat data:", err));
 
 /**
- * FUNGSI 1: RADIAL TIDY TREE
+ * FUNGSI 1: RADIAL TIDY TREE (DENGAN HOVER INTERACTIVE)
  */
 function drawRadialTree(data, containerId) {
     const width = 600;
@@ -51,13 +51,19 @@ function drawRadialTree(data, containerId) {
 
     // Gambar Garis (Links)
     const links = g.append("g")
-        .attr("fill", "none")
-        .attr("stroke", "rgba(255, 255, 255, 0.2)")
-        .attr("stroke-width", 1.5)
-      .selectAll("path")
-      .data(root.links())
-      .join("path")
-        .attr("d", d3.linkRadial().angle(d => d.x).radius(d => d.y));
+    .attr("fill", "none")
+    .attr("stroke-opacity", 0.4) // Buat sedikit transparan
+    .attr("stroke-width", 1.5)
+  .selectAll("path")
+  .data(root.links())
+  .join("path")
+    .attr("stroke", d => {
+        // Warna garis mengikuti warna titik sumbernya (parent)
+        if (d.source.depth === 0) return "#00d2ff";
+        if (d.source.depth === 1) return "#3a86ff";
+        return "#8338ec";
+    })
+    .attr("d", d3.linkRadial().angle(d => d.x).radius(d => d.y));
 
     // Animasi Garis Tumbuh
     links.each(function() {
@@ -75,6 +81,7 @@ function drawRadialTree(data, containerId) {
       .join("g")
         .attr("transform", d => `rotate(${d.x * 180 / Math.PI - 90}) translate(${d.y},0)`);
 
+    // --- BAGIAN CIRCLE ---
     node.append("circle")
         .attr("fill", d => {
             if (d.depth === 0) return "#00d2ff";
@@ -83,7 +90,35 @@ function drawRadialTree(data, containerId) {
             return "#ff006e";
         })
         .attr("r", 4)
-        .style("filter", "drop-shadow(0 0 5px currentColor)");
+        .style("filter", "drop-shadow(0 0 5px currentColor)")
+        .style("cursor", "pointer")
+        .attr("class", d => d.depth === 0 ? "center-node" : "")
+        // INPUT KODE HOVER DI SINI
+        .on("mouseover", function(event, d) {
+            d3.select(this)
+                .transition().duration(200)
+                .attr("r", 8) // Membesar
+                .style("filter", "drop-shadow(0 0 10px #fff)"); // Efek nyala putih
+            
+            // Teks di sebelahnya ikutan membesar
+            d3.select(this.parentNode).select("text")
+                .transition().duration(200)
+                .style("font-size", "15px")
+                .style("fill", "#00d2ff")
+                .style("font-weight", "bold");
+        })
+        .on("mouseout", function(event, d) {
+            d3.select(this)
+                .transition().duration(200)
+                .attr("r", 4) // Kembali normal
+                .style("filter", "drop-shadow(0 0 5px currentColor)");
+
+            d3.select(this.parentNode).select("text")
+                .transition().duration(200)
+                .style("font-size", "10px")
+                .style("fill", "#fff")
+                .style("font-weight", "normal");
+        });
 
     node.append("text")
         .attr("transform", d => d.x >= Math.PI ? "rotate(180)" : null)
@@ -92,7 +127,22 @@ function drawRadialTree(data, containerId) {
         .attr("text-anchor", d => d.x < Math.PI === !d.children ? "start" : "end")
         .style("fill", "#fff")
         .style("font-size", "10px")
-        .text(d => d.data.name);
+        .style("cursor", "pointer")
+        .style("font-family", "'Inter', sans-serif")
+        .text(d => d.data.name)
+        
+        .on("mouseover", function() {
+            d3.select(this)
+                .transition().duration(200)
+                .style("fill", "#00d2ff")
+                .style("font-size", "15px");
+        })
+        .on("mouseout", function() {
+            d3.select(this)
+                .transition().duration(200)
+                .style("fill", "#fff")
+                .style("font-size", "10px");
+        });
 }
 
 /**
@@ -121,8 +171,8 @@ function drawSunburst(data, containerId) {
         .innerRadius(d => d.y0)
         .outerRadius(d => d.y1 - 1);
 
-    // 1. Gambar Busur dengan Animasi Transisi
-    svg.append("g")
+    // 1. Gambar Busur
+    const paths = svg.append("g")
       .selectAll("path")
       .data(root.descendants().filter(d => d.depth))
       .join("path")
@@ -132,14 +182,31 @@ function drawSunburst(data, containerId) {
             return "#ff006e";
         })
         .style("cursor", "pointer")
-        .append("title")
+        // --- PINDAHKAN INTERAKSI HOVER DI SINI ---
+        .on("mouseover", function(event, d) {
+            d3.select("#tooltip")
+                .style("opacity", 1)
+                .html(`<strong>${d.data.name}</strong><br>Level: ${d.depth}<br>Total Unit: ${d.value}`);
+            
+            d3.select(this).style("filter", "brightness(1.5)");
+        })
+        .on("mousemove", function(event) {
+            d3.select("#tooltip")
+                .style("left", (event.pageX + 15) + "px")
+                .style("top", (event.pageY - 15) + "px");
+        })
+        .on("mouseleave", function() {
+            d3.select("#tooltip").style("opacity", 0);
+            d3.select(this).style("filter", "none");
+        })
+
+    paths.append("title")
         .text(d => `${d.ancestors().map(d => d.data.name).reverse().join(" > ")}\nJumlah: ${d.value}`);
 
-    // LOGIKA ANIMASI: Menggerakkan sudut busur dari 0 ke posisi akhir
-    svg.selectAll("path")
-        .transition()
+    // LOGIKA ANIMASI
+    paths.transition()
         .duration(1500)
-        .delay((d, i) => i * 2) // Memberi efek muncul bergantian
+        .delay((d, i) => i * 2)
         .attrTween("d", function(d) {
             const i = d3.interpolate({x0: 0, x1: 0}, d);
             return function(t) {
@@ -147,11 +214,10 @@ function drawSunburst(data, containerId) {
             };
         });
 
-    // 2. Munculkan Teks Label setelah animasi selesai
+    // 2. Munculkan Teks Label (Tetap sama)
     svg.append("g")
         .attr("pointer-events", "none")
         .attr("text-anchor", "middle")
-        .style("user-select", "none")
       .selectAll("text")
       .data(root.descendants().filter(d => d.depth && (d.y0 + d.y1) / 2 * (d.x1 - d.x0) > 10))
       .join("text")
@@ -163,9 +229,9 @@ function drawSunburst(data, containerId) {
         .attr("dy", "0.35em")
         .style("fill", "white")
         .style("font-size", "9px")
-        .style("opacity", 0) // Mulai dari transparan
+        .style("opacity", 0)
         .text(d => d.data.name)
         .transition()
-        .delay(1600) // Muncul setelah busur selesai melingkar
+        .delay(1600)
         .style("opacity", 1);
 }
